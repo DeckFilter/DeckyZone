@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0-pre.1] - 2026-12-07
+
+
+### Fixes
+
+- Restore DeckyZone compatibility with Steam Beta, Decky Loader 4 and Decky UI 5
+
+
 ## [0.7.0] - 2026-12-07
 
 
