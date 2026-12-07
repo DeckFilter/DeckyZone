@@ -1,4 +1,6 @@
-import { Dropdown, findModule, findModuleExport, Focusable, type FocusableProps, IconsModule, SidebarNavigation } from '@decky/ui'
+import { Dropdown, findModule, findVar, Focusable, type FocusableProps, IconsModule, SidebarNavigation } from '@decky/ui'
+import { findSteamValue } from '../utils/steamModule'
+import { steamBetaMappingClasses } from './steamBetaClasses'
 import type { ComponentProps, ComponentType, ReactNode, Ref } from 'react'
 
 export type NavHandle = {
@@ -19,25 +21,27 @@ export const MappingSidebar = SidebarNavigation as ComponentType<Omit<ComponentP
 
 export const MappingDropdown = Dropdown as ComponentType<ComponentProps<typeof Dropdown> & { controlled?: boolean }>
 
-export const sidebarFocus = findModuleExport((value) => (
+export const sidebarFocus = findSteamValue((value) => (
   typeof value?.k_EPagedSettingsInitialFocus_PageContent === 'number'
 )) as { k_EPagedSettingsInitialFocus_PageContent: number } | undefined
 
-export const MappingFocusGroup = findModuleExport((value) => {
+export const MappingFocusGroup = findSteamValue((value) => {
   const source = value?.render?.toString()
   return source?.includes('onExplicitFocusLevelChanged') && source.includes('navRefPanel')
 }) as typeof MappingFocusable | undefined
 
-const NativePagedPage = findModuleExport((value) => (
-  typeof value === 'function' && value.toString().includes('"GamepadPagedSettingsPage"')
-)) as ComponentType<{ children: ReactNode }> | undefined
+const NativePagedPage = findSteamValue<ComponentType<{ children: ReactNode }>>((value) => {
+  const source = typeof value === 'function' ? value.toString() : ''
+  return source.includes('"GamepadPagedSettingsPage"')
+    || (source.includes('GamepadPagedSettingsPage') && source.includes('padForFooter'))
+})
 
-const useHeaderTitle = findModuleExport((value) => {
+const useHeaderTitle = findSteamValue((value) => {
   const source = typeof value === 'function' ? value.toString() : ''
   return source.includes('.m_TitleText') && source.includes('.Set(')
 }) as ((title: string, owner: string) => void) | undefined
 
-const useHeaderInteractionSuppressed = findModuleExport((value) => {
+const useHeaderInteractionSuppressed = findSteamValue((value) => {
   const source = typeof value === 'function' ? value.toString() : ''
   return source.includes('.m_bSuppressInteraction') && source.includes('.Set(')
 }) as ((suppressed: boolean, owner: string) => void) | undefined
@@ -49,23 +53,27 @@ export function MappingGamePage({ title, children }: { title: string; children: 
 }
 
 export function getMappingUi() {
+  const betaClasses = typeof findVar === 'function' ? steamBetaMappingClasses : undefined
   const glyphClasses = findModule((m) => typeof m?.SectionGlyph === 'string' && typeof m?.ControllerIcon === 'string')
-  const Section = findModuleExport((value) => (
-    typeof value === 'function' && value.toString().includes('"DialogSettingsSection"')
-  )) as ComponentType<{ label: ReactNode; children: ReactNode }> | undefined
+  const Section = findSteamValue<ComponentType<{ label: ReactNode; children: ReactNode }>>((value) => {
+    const source = typeof value === 'function' ? value.toString() : ''
+    return source.includes('"DialogSettingsSection"')
+      || (source.includes('DialogSettingsSection') && source.includes('labelId'))
+  })
   const bindingClasses: Record<string, string> = findModule((m) => (
     typeof m?.BindingButtons === 'string'
     && typeof m?.BindingButton === 'string'
     && typeof m?.BindingOptionsButton === 'string'
-  )) ?? {}
+  )) ?? betaClasses?.bindings ?? {}
   const classes: Record<string, string> = findModule((m) => (
     typeof m?.ChooseBindingContainer === 'string'
     && typeof m?.CardinalButtonGroup === 'string'
     && typeof m?.KeyboardKey === 'string'
-  )) ?? {}
-  const Page = findModuleExport((value) => {
+  )) ?? betaClasses?.picker ?? {}
+  const Page = findSteamValue((value) => {
     const source = value?.render?.toString()
-    return source?.includes('dialogContentPadding') && source.includes('GamepadPageDialogContent')
+    return source?.includes('dialogContentPadding') && (source.includes('GamepadPageDialogContent')
+      || (source.includes('contentMaxWidth') && source.includes('horizontal') && source.includes('vertical')))
   }) as ComponentType<{
     children: ReactNode
     scrollable: boolean
@@ -73,7 +81,7 @@ export function getMappingUi() {
     contentMaxWidth: string
     headerVisibility: string
   }> | undefined
-  return { classes, bindingClasses, glyphClass: glyphClasses?.SectionGlyph as string | undefined, Page, Section }
+  return { classes, bindingClasses, glyphClass: (glyphClasses?.SectionGlyph as string | undefined) ?? betaClasses?.glyph, Page, Section }
 }
 
 export const ABXYButton = IconsModule?.ABXYButton as ComponentType<{ button: string }> | undefined
