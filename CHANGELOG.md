@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0] - 2026-12-07
+
+
+### Features
+
+- Add native Steam performance profiles, adjustable TDP, CPU boost, and fan controls (#65) by @felixhirschfeld
+
+
+
+### Maintenance
+
+- *(ci)* Generate concise incremental release notes by @felixhirschfeld
+
+
 ## [0.6.6] - 2026-10-23
 
 
