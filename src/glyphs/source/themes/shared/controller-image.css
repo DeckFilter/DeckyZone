@@ -1,5 +1,6 @@
-/* Controller Images */
-._3TvBVwaH8eIBabTdki35oe .rlz-U2wn9ktH5Z9trfpZa {
+/* Steam Stable and Beta controller configurator summary. */
+._3TvBVwaH8eIBabTdki35oe .rlz-U2wn9ktH5Z9trfpZa,
+.PltMFVlmzCs- .qrJwNntvdDc- {
     background-image: var(--controller-image);
 }
 
@@ -7,17 +8,17 @@
 .controller_hori_steam svg {
     display: none;
 }
-.controller_hori_steam ._3R2kU_aL39-YxgB3TuRgYc {
+.controller_hori_steam :is(._3R2kU_aL39-YxgB3TuRgYc, .Ia-MyQNNdFo-) {
     background: var(--controller-image) center no-repeat;
     background-size: contain;
 }
 
 /* Controller Settings */
-img[src="/images/steamdeck_left.png"],
-img[src="/images/steamcontroller_left.png"] {
+img[src$="/images/steamdeck_left.png"],
+img[src$="/images/steamcontroller_left.png"] {
     content: var(--controller-left-image);
 }
-img[src="/images/steamdeck_right.png"],
-img[src="/images/steamcontroller_right.png"] {
+img[src$="/images/steamdeck_right.png"],
+img[src$="/images/steamcontroller_right.png"] {
     content: var(--controller-right-image);
 }

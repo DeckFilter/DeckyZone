@@ -13,7 +13,11 @@ type NavigationTree = {
 
 const patches = new Map<object, Patch>()
 const documents = new Map<Document, () => void>()
-const QUICK_SETTINGS_ROW = "._3KXWx6W4d1AK_pVdSlbpj6 > .eKmEXJCm_lgme24Fp_HWt"
+// QuickSettingsFieldsContainer > Field in the Stable and Beta clients.
+const QUICK_SETTINGS_ROW = [
+  "._3KXWx6W4d1AK_pVdSlbpj6 > .eKmEXJCm_lgme24Fp_HWt",
+  ".CQVrjuS-u6w- > .kwxrGJQL5-4-",
+].join(", ")
 const TRACKPAD_ATTRIBUTE = "data-deckyzone-unsupported-trackpad"
 
 type ControllerFiber = {

@@ -28,9 +28,10 @@
   "homepage": "https://github.com/DeckFilter/DeckyZone#readme",
   "devDependencies": {
     "@decky/rollup": "^1.0.2",
-    "@decky/ui": "^4.15.1",
+    "@decky/ui": "^5.0.4",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.1.11",
+    "@types/react-router": "^5.1.20",
     "@types/webpack": "^5.28.5",
     "rollup": "^4.63.4",
     "typescript": "^5.9.3"

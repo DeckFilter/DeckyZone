@@ -1,7 +1,7 @@
 import { callable } from '@decky/api'
-import { findModuleExport } from '@decky/ui'
 import type { NativePerformanceState } from './types/plugin'
 import { NativePerformanceRestore, type NativeSelection } from './nativePerformanceRestore'
+import { findSteamValue } from './utils/steamModule'
 
 type Registration = { unregister: () => void }
 type SteamSettings = {
@@ -39,11 +39,11 @@ async function bounded<T>(operation: Promise<T>, timeoutMs: number): Promise<T> 
 }
 
 function getManagerService(): ManagerService | undefined {
-  return findModuleExport((value: Record<string, unknown> | undefined) =>
+  return findSteamValue<ManagerService>((value: Record<string, unknown> | undefined) =>
     typeof value?.GetState === 'function' &&
     typeof value?.RegisterForNotifyStateChanged === 'function' &&
     typeof value?.RefreshScreenReaderAutoLocale === 'function',
-  ) as ManagerService | undefined
+  )
 }
 
 export function subscribeNativePerformanceControlsVisibility(listener: () => void): () => void {

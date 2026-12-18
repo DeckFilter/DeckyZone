@@ -20,6 +20,7 @@ import {
   type RefAttributes,
 } from 'react'
 import { quickAccessTabsStyles } from './quickAccessTabsStyles'
+import { findSteamValue } from '../utils/steamModule'
 
 type NavHandle = {
   BFocusWithin: () => boolean
@@ -49,13 +50,13 @@ const QamFocusable = Focusable as ComponentType<NavigationProps>
 const QamScrollPanel = ScrollPanel as ComponentType<HTMLAttributes<HTMLDivElement> & {
   scrollDirection: 'y'
 } & RefAttributes<HTMLDivElement>>
-const BumperGlyph = findModuleExport(value => {
+const BumperGlyph = findSteamValue<ComponentType<BumperDisplayProps>>(value => {
   if (typeof value !== 'function') return false
   const source = Function.prototype.toString.call(value)
   return source.includes('actionButton')
     && source.includes('NavigationSourceGlyphInfo.GetValue')
     && source.includes('Client controller glyph used outside of client')
-}) as ComponentType<BumperDisplayProps> | undefined
+})
 const glyphActions = findModuleExport(value => value && typeof value === 'object'
   && ['LeftBumper', 'RightBumper', 'HomeMenu', 'QuickMenu'].every(key => typeof value[key] === 'number')) as {
   LeftBumper: number

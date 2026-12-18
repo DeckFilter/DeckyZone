@@ -1,5 +1,5 @@
-import { beforePatch, findModule, type Patch } from "@decky/ui"
-import { createElement, useSyncExternalStore, type ComponentType } from "react"
+import { afterPatch, beforePatch, findModule, findVar, IconsModule, type Patch } from "@decky/ui"
+import { cloneElement, createElement, isValidElement, useSyncExternalStore, type ComponentType, type ReactNode } from "react"
 import { ZotacZone, type ZotacZoneAnimationName, type ZotacZoneProps } from "./ZotacZone"
 
 type LaunchProps = Omit<ZotacZoneProps, "animationName"> & { animationName?: string }
@@ -34,7 +34,61 @@ function isPatchAttached(patch: Patch) {
   return false
 }
 
+function createLaunchArtwork(NativeArtwork: ComponentType<LaunchProps>) {
+  return function LaunchArtwork(props: LaunchProps) {
+    // A launch screen may still be mounted when the setting is disabled or
+    // the plugin unloads. Restore its native artwork immediately as well.
+    const active = useSyncExternalStore(subscribe, () => enabled)
+    const { animationName = "None", ...svgProps } = props
+    if (!active || !isAnimationName(animationName)) {
+      return createElement(NativeArtwork, props)
+    }
+    return <ZotacZone {...svgProps} animationName={animationName}
+      data-deckyzone-launch-animation={animationName} />
+  }
+}
+
+// In the module-based Steam client the launch overview is a writable forwardRef.
+// Replace only its Legion Go illustration. Steam reuses that SVG in other screens.
+function installInterstitialPatch() {
+  const overview = findVar(value => {
+    const source = value?.render?.toString()
+    return source?.includes("imgReactNode") && source.includes("#LaunchApp_ControlsConfiguration_ThisGameWillUse")
+  })
+  const NativeArtwork = IconsModule?.LegionGoS as ComponentType<LaunchProps> | undefined
+  if (!NativeArtwork || !overview || !Object.getOwnPropertyDescriptor(overview, "render")?.writable) return
+  const LaunchArtwork = createLaunchArtwork(NativeArtwork)
+  let patch: Patch | undefined
+  const reconcile = () => {
+    if (patch && isPatchAttached(patch)) return
+    patch = afterPatch(overview, "render", (_args, result: ReactNode) => {
+      if (!isValidElement<{ children: ReactNode[] }>(result) || !Array.isArray(result.props.children)) return result
+      let replaced = false
+      const children = result.props.children.map(container => {
+        if (!isValidElement<{ children: ReactNode }>(container) || container.type !== "div") return container
+        const artwork = container.props.children
+        if (!isValidElement<LaunchProps>(artwork) || artwork.type !== NativeArtwork) return container
+        replaced = true
+        return cloneElement(container, undefined, createElement(LaunchArtwork, artwork.props))
+      })
+      return replaced ? cloneElement(result, undefined, ...children) : result
+    })
+  }
+  reconcile()
+  runtime = {
+    reconcile,
+    cleanup() {
+      if (patch && isPatchAttached(patch)) patch.unpatch()
+    },
+  }
+}
+
 function installLaunchAnimationPatch() {
+  if (typeof findVar === "function") {
+    installInterstitialPatch()
+    return
+  }
+
   // Resolve semantic exports through Decky's module cache; Steam chunk names
   // and hashed class names change between client builds.
   const icons = findModule((module) => typeof module?.LegionGoS === "function") as
@@ -51,17 +105,7 @@ function installLaunchAnimationPatch() {
   }
 
   const NativeArtwork = icons.LegionGoS
-  function LaunchArtwork(props: LaunchProps) {
-    // A launch screen may still be mounted when the setting is disabled or
-    // the plugin unloads. Restore its native artwork immediately as well.
-    const active = useSyncExternalStore(subscribe, () => enabled)
-    const { animationName = "None", ...svgProps } = props
-    if (!active || !isAnimationName(animationName)) {
-      return createElement(NativeArtwork, props)
-    }
-    return <ZotacZone {...svgProps} animationName={animationName}
-      data-deckyzone-launch-animation={animationName} />
-  }
+  const LaunchArtwork = createLaunchArtwork(NativeArtwork)
 
   function replaceLaunchArtwork(args: unknown[]) {
     // The same native drawing is used by controller editors. Only replace the

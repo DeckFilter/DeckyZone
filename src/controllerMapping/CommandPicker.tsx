@@ -1,12 +1,18 @@
 import { Focusable, GamepadButton, type GamepadEvent, NavEntryPositionPreferences as FocusPreference, Tabs } from '@decky/ui'
-import { type CSSProperties, type ReactNode, type Ref, useRef, useState } from 'react'
+import { type ComponentProps, type ComponentType, type CSSProperties, type ReactNode, type Ref, useRef, useState } from 'react'
 import {
   gamepadCommands, mouseCommands,
-  sourceLabel, type MappingCommand, type MappingSource,
+  sourceLabel, type CommandCategory, type MappingCommand, type MappingSource,
 } from './commands'
 import { ABXYButton, Carat, DirectionalButton, GenericGamepad, MappingFocusable, MappingFocusGroup, WholeMouseImage, type NavHandle } from './nativeUi'
 import { MappingGlyph, sourceGlyph, StickClickGlyph } from './MappingGlyph'
 import { KeyboardLayout, NumpadLayout } from './KeyboardLayout'
+
+// Steam forwards both props to the native tab page on Stable and Beta.
+const PickerTabs = Tabs as ComponentType<ComponentProps<typeof Tabs> & {
+  cancelSkipTabHeader: boolean
+  canBeHeaderBackground: 'always'
+}>
 
 type Props = {
   source: MappingSource
@@ -205,6 +211,13 @@ export default function CommandPicker({ source, selected, classes: css, onSelect
     </>
   )
 
+  const tabs = [
+    { id: 'gamepad', title: 'Gamepad', content: gamepad },
+    { id: 'mouse', title: 'Mouse', content: mouse },
+    { id: 'keyboard', title: 'Keyboard', content: keyboard },
+    { id: 'numpad', title: 'Numpad', content: numpad },
+  ] satisfies { id: CommandCategory; title: string; content: ReactNode }[]
+
   return (
     <MappingFocusable
       className={`dz-mapping-picker ${css.ChooseBindingContainer ?? ''}`}
@@ -215,18 +228,16 @@ export default function CommandPicker({ source, selected, classes: css, onSelect
       data-mapping-source={source.id}
       aria-busy={busy}
     >
-      <Tabs
+      <PickerTabs
         activeTab={tab}
-        onShowTab={setTab}
+        onShowTab={(id) => {
+          const next = tabs.find(item => item.id === id)
+          if (next) setTab(next.id)
+        }}
         autoFocusContents
         cancelSkipTabHeader
         canBeHeaderBackground="always"
-        tabs={[
-          { id: 'gamepad', title: 'Gamepad', content: gamepad },
-          { id: 'mouse', title: 'Mouse', content: mouse },
-          { id: 'keyboard', title: 'Keyboard', content: keyboard },
-          { id: 'numpad', title: 'Numpad', content: numpad },
-        ]}
+        tabs={tabs}
       />
     </MappingFocusable>
   )
