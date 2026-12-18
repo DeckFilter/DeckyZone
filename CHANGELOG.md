@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.1] - 2026-12-18
+
+
+### Fixes
+
+- Restore compatibility with new Steam Client and Decky Loader 4.0 (#66) by @felixhirschfeld
+
+
 ## [0.7.0] - 2026-12-07
 
 
